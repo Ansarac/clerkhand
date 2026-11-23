@@ -4,6 +4,7 @@ import { find } from "./commands/find.js";
 import { chats, read, whoami } from "./commands/read.js";
 import { draft, send } from "./commands/send.js";
 import { setup } from "./commands/setup.js";
+import { wait } from "./commands/wait.js";
 import { type Command, type Context, usage } from "./context.js";
 
 const USAGE = `Usage: clerkhand-teams <command> [options]
@@ -14,6 +15,7 @@ const USAGE = `Usage: clerkhand-teams <command> [options]
   chats [--limit N] [--unread]    List chats (default 20, max 200)
   read <chat-id|self> [--last N] [--unread]   Recent (or only unread) messages, max 200
   find <name>                     Find chats by group name or by who wrote in them
+  wait <chat-id> [--after ID] [--timeout MIN]   Block until someone else writes (default 60, max 1440 min)
   draft <chat-id|self> --text T   Preview a message: recipients, recent messages, hash
   send <chat-id|self> --text T --confirm H   Send exactly that drafted message
   setup claude [--scope user|project] [--write]
@@ -26,6 +28,7 @@ export const COMMANDS: Record<string, Command> = {
   chats,
   read,
   find,
+  wait,
   draft,
   send,
   setup,

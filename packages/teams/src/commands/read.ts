@@ -9,6 +9,14 @@ const MAX_ID_LENGTH = 512;
 // biome-ignore lint/suspicious/noControlCharactersInRegex: rejecting control characters is the point.
 const NOT_AN_ID = /[\u0000-\u001f\s]/u;
 
+/** An exact chat ID, or `self`; display names are refused. */
+export function chatTarget(target: string): string {
+  if (target.length > MAX_ID_LENGTH || NOT_AN_ID.test(target)) {
+    throw usage("Use the exact chat ID from chats, or self; display names are not accepted.");
+  }
+  return target === "self" ? SELF_CHAT_ID : target;
+}
+
 export const whoami: Command = async (args, ctx) => {
   parse(args, {});
   // Verifies the credential online; the name comes from sign-in, as Teams' profile often lacks it.
@@ -42,10 +50,7 @@ export const read: Command = async (args, ctx) => {
     throw usage("Usage: clerkhand-teams read <chat-id|self> [--last N] [--unread]");
   }
   const last = limit(values.last);
-  if (target.length > MAX_ID_LENGTH || NOT_AN_ID.test(target)) {
-    throw usage("Use the exact chat ID from chats, or self; display names are not accepted.");
-  }
-  const chatId = target === "self" ? SELF_CHAT_ID : target;
+  const chatId = chatTarget(target);
   if (!values.unread) {
     const fetched = await withReadSession(ctx, (session) =>
       listMessages(ctx.fetch, session, chatId, last + 1),

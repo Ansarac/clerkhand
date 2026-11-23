@@ -11,6 +11,7 @@ export const ALLOWED_COMMANDS = [
   "chats",
   "read",
   "find",
+  "wait",
   "draft",
 ] as const;
 /** Visible to others; every call needs approval. */
