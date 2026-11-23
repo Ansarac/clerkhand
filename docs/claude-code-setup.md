@@ -9,7 +9,7 @@ clerkhand-teams setup claude --scope project --write
 
 For this source checkout, use `node packages/teams/dist/cli.js setup claude --scope project --write`. Use `--scope user` to configure your user directory instead; this is the default scope.
 
-The setup command preserves unrelated settings. It allows reads, `find` and `draft`, makes `send` ask every time, denies edit/delete/restore, removes exact obsolete clerkhand allow/ask rules, and installs the Teams skill. Re-running it reports no changes. Project settings tracked here follow the same rules; the installed skill is local and git-ignored.
+The setup command preserves unrelated settings. It allows reads (including `find` and `wait`) and `draft`, makes `send` ask every time, denies edit/delete/restore, removes exact obsolete clerkhand allow/ask rules, and installs the Teams skill. Re-running it reports no changes. Project settings tracked here follow the same rules; the installed skill is local and git-ignored.
 
 Direct `agent-browser` calls, including common runner forms, are denied because they bypass the wrapper. The tool runs its pinned browser driver internally. Dependency-provided skills stay disabled. Setup retires the old `search` allow rule; deny rules from earlier versions are left in place.
 

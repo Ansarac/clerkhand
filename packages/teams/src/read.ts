@@ -1,12 +1,23 @@
 import { ClerkhandError } from "@clerkhand/core";
-import type { Session } from "./api.js";
+import { SELF_CHAT_ID, type Session } from "./api.js";
 import { refreshCredential } from "./auth.js";
-import type { Context } from "./context.js";
+import { type Context, usage } from "./context.js";
 import { loadCredential, needsRefresh, record, withLock } from "./storage.js";
 
 const MAX_TEXT = 4000;
 const MAX_FIELD = 512;
 const REFRESH = { headed: false, waitSeconds: 30 };
+const MAX_ID_LENGTH = 512;
+// biome-ignore lint/suspicious/noControlCharactersInRegex: rejecting control characters is the point.
+const NOT_AN_ID = /[\u0000-\u001f\s]/u;
+
+/** An exact chat ID, or `self`; display names are refused. */
+export function chatTarget(target: string): string {
+  if (target.length > MAX_ID_LENGTH || NOT_AN_ID.test(target)) {
+    throw usage("Use the exact chat ID from chats, or self; display names are not accepted.");
+  }
+  return target === "self" ? SELF_CHAT_ID : target;
+}
 
 /**
  * Runs read-only `action` with a valid session. One initial refresh OR one refresh after an

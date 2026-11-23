@@ -8,7 +8,8 @@
       "Bash(clerkhand-teams auth refresh *)",
       "Bash(clerkhand-teams whoami *)",
       "Bash(clerkhand-teams draft *)",
-      "Bash(clerkhand-teams find *)"
+      "Bash(clerkhand-teams find *)",
+      "Bash(clerkhand-teams wait *)"
     ],
     "ask": ["Bash(clerkhand-teams send *)"],
     "deny": [
