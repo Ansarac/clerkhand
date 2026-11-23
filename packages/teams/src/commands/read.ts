@@ -1,21 +1,10 @@
 import { ClerkhandError } from "@clerkhand/core";
-import { whoami as apiWhoami, listConversations, listMessages, SELF_CHAT_ID } from "../api.js";
+import { whoami as apiWhoami, listConversations, listMessages } from "../api.js";
 import { type Command, limit, parse, usage } from "../context.js";
-import { compactChats, compactMessages, readMarker, withReadSession } from "../read.js";
+import { chatTarget, compactChats, compactMessages, readMarker, withReadSession } from "../read.js";
 import { record } from "../storage.js";
 
 const MAX_NAME_LENGTH = 512;
-const MAX_ID_LENGTH = 512;
-// biome-ignore lint/suspicious/noControlCharactersInRegex: rejecting control characters is the point.
-const NOT_AN_ID = /[\u0000-\u001f\s]/u;
-
-/** An exact chat ID, or `self`; display names are refused. */
-export function chatTarget(target: string): string {
-  if (target.length > MAX_ID_LENGTH || NOT_AN_ID.test(target)) {
-    throw usage("Use the exact chat ID from chats, or self; display names are not accepted.");
-  }
-  return target === "self" ? SELF_CHAT_ID : target;
-}
 
 export const whoami: Command = async (args, ctx) => {
   parse(args, {});
