@@ -10,7 +10,10 @@ flowchart LR
   T --> W[Teams chat service: GET only]
 ```
 
-`@clerkhand/core` provides the browser driver, platform paths, JSON output and agent setup. `@clerkhand/teams` captures normal browser authentication, verifies it and reads chats with a small built-in client. That client talks only to the regional Teams chat service (`{amer,emea,apac}.ng.msg.teams.microsoft.com/v1`) and has no runtime dependency beyond core. Its only write is a message POST to a chat (self, 1:1, group or meeting), formatted from a small Markdown subset with optional mentions; channel IDs are refused in code.
+`@clerkhand/core` provides the browser driver, platform paths, protected credential storage, JSON output and agent setup. `@clerkhand/teams` and `@clerkhand/outlook` capture normal browser authentication in dedicated profiles, verify it online and access data with small built-in clients that have no runtime dependency beyond core:
+
+- **Teams (`clerkhand-teams`)** talks only to the regional Teams chat service (`{amer,emea,apac}.ng.msg.teams.microsoft.com/v1`). Its only write is a confirmed message POST to a chat (self, 1:1, group or meeting); channel IDs are refused in code.
+- **Outlook (`clerkhand-outlook`)** talks only to Outlook on the web's JSON service (`outlook.{cloud.microsoft,office.com,office365.com}/owa/service.svc`). Reads use a fixed action allowlist (`GetOwaUserConfiguration`, `FindFolder`, `FindItem` without `QueryString`, `GetItem`, `GetConversationItems`); its only write saves an unsent draft to `Drafts` (`CreateItem` with `MessageDisposition: "SaveOnly"`).
 
 Reads normally start no browser. When credentials are missing, within five minutes of expiry, or rejected by the service, clerkhand refreshes on demand. A command performs at most one refresh and one authentication-error retry. There is no background service.
 
@@ -26,7 +29,7 @@ Chat output is limited to 20 items by default, 200 maximum, and 4,000 characters
 | macOS    | `~/Library/Application Support/clerkhand`               |
 | Linux    | `$XDG_DATA_HOME/clerkhand` (`~/.local/share/clerkhand`) |
 
-Override with `CLERKHAND_HOME`. Teams uses `teams-auth/profile` and `teams-auth/credentials.json`. A credential left in `teams-auth/messenger/` by the agent-messenger version is deleted after the next successful refresh. A different `CLERKHAND_HOME` gets its own browser session and account.
+Override with `CLERKHAND_HOME`. Teams uses `teams-auth/profile` and `teams-auth/credentials.json` (deleting legacy `teams-auth/messenger/` after refresh); Outlook uses `outlook-auth/profile` and `outlook-auth/credentials.json`. A different `CLERKHAND_HOME` gets its own browser session and account.
 
 The data directory is private: a current-user-only Windows ACL set when the directory is created, or Unix directory mode 0700 and file mode 0600. Treat the whole directory like a password. An exclusive operation lock prevents credential changes during reads. An occupied browser profile is rejected without closing the browser.
 

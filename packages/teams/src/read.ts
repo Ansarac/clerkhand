@@ -1,8 +1,8 @@
-import { ClerkhandError } from "@clerkhand/core";
+import { ClerkhandError, record, withLock } from "@clerkhand/core";
 import { SELF_CHAT_ID, type Session } from "./api.js";
 import { refreshCredential } from "./auth.js";
 import { type Context, usage } from "./context.js";
-import { loadCredential, needsRefresh, record, withLock } from "./storage.js";
+import { loadCredential, needsRefresh } from "./storage.js";
 
 const MAX_TEXT = 4000;
 const MAX_FIELD = 512;

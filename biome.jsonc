@@ -88,6 +88,35 @@
       "linter": { "rules": { "performance": { "useTopLevelRegex": "off" } } }
     },
     {
+      // Exchange OWA's DataContractJsonSerializer uses PascalCase field and action names.
+      "includes": [
+        "packages/outlook/src/api.ts",
+        "packages/outlook/src/protocol.ts",
+        "packages/outlook/test/**"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": {
+            // PascalCase OWA action handlers in test fakes (FindItem, GetItem) are not React components.
+            "noComponentHookFactories": "off"
+          },
+          "style": {
+            "useNamingConvention": {
+              "level": "error",
+              "options": {
+                "conventions": [
+                  {
+                    "selector": { "kind": "objectLiteralProperty" },
+                    "formats": ["camelCase", "PascalCase", "CONSTANT_CASE"]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       // Package entry points exist to re-export the public API.
       "includes": ["packages/*/src/index.ts"],
       "linter": { "rules": { "performance": { "noBarrelFile": "off" } } }

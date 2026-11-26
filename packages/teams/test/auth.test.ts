@@ -1,17 +1,10 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import process from "node:process";
-import { ClerkhandError } from "@clerkhand/core";
+import { ClerkhandError, protectDirectory, runProcess, withLock } from "@clerkhand/core";
 import { describe, expect, it } from "vitest";
 import { credentialFromDetail, refreshCredential } from "../src/auth.js";
 import { main } from "../src/main.js";
-import { runProcess } from "../src/process.js";
-import {
-  loadCredential,
-  needsRefresh,
-  protectDirectory,
-  saveCredential,
-  withLock,
-} from "../src/storage.js";
+import { loadCredential, needsRefresh, saveCredential } from "../src/storage.js";
 import {
   context,
   detail,

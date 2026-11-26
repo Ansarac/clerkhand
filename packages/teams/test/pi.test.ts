@@ -1,5 +1,6 @@
+import type { GuardContext } from "@clerkhand/core";
 import { describe, expect, it } from "vitest";
-import clerkhandGuard, { type GuardContext, guard } from "../src/pi.js";
+import clerkhandGuard, { guard } from "../src/pi.js";
 
 function ui(answer: boolean) {
   const asked: string[] = [];

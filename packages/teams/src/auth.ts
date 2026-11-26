@@ -1,19 +1,19 @@
-import { lstatSync, rmSync } from "node:fs";
-import { join } from "node:path";
-import process from "node:process";
+import { rmSync } from "node:fs";
 import { setTimeout } from "node:timers/promises";
-import { ClerkhandError, type Driver } from "@clerkhand/core";
-import { discover, type Fetch } from "./api.js";
-import { invalidateSkypeCache } from "./auth-cache.js";
-import { runProcess } from "./process.js";
 import {
-  type AuthPaths,
-  type Credential,
+  ClerkhandError,
+  type Driver,
   jwtClaims,
-  loadCredential,
   protectDirectory,
   REFRESH_BUFFER_MS,
   record,
+} from "@clerkhand/core";
+import { discover, type Fetch } from "./api.js";
+import { invalidateSkypeCache } from "./auth-cache.js";
+import {
+  type AuthPaths,
+  type Credential,
+  loadCredential,
   saveCredential,
   skypeCredential,
 } from "./storage.js";
@@ -234,37 +234,6 @@ async function validateAndSave(paths: AuthPaths, credential: Credential, fetchIm
     expiresAt: credential.expiresAt,
     capabilities: CAPABILITIES,
   };
-}
-
-/** Windows Chromium does not expose a portable SingletonLock: inspect process arguments privately. */
-export async function profileBusy(profileDir: string): Promise<boolean> {
-  if (lstatSync(join(profileDir, "SingletonLock"), { throwIfNoEntry: false })) {
-    return true;
-  }
-  if (process.platform !== "win32") {
-    return false;
-  }
-  const result = await runProcess(
-    "powershell.exe",
-    [
-      "-NoProfile",
-      "-NonInteractive",
-      "-Command",
-      "$taskProcesses = Get-CimInstance Win32_Process -ErrorAction Stop; [bool]($taskProcesses | Where-Object { $_.CommandLine -and $_.CommandLine.Contains($env:CLERKHAND_AUTH_PROFILE) })",
-    ],
-    {
-      // biome-ignore lint/style/noProcessEnv: the path is passed as data, never embedded in PowerShell code.
-      ...process.env,
-      CLERKHAND_AUTH_PROFILE: profileDir,
-    },
-  );
-  if (result.code !== 0) {
-    throw new ClerkhandError(
-      "profile_check_failed",
-      "Cannot check authentication profile ownership.",
-    );
-  }
-  return result.stdout.trim().toLowerCase() === "true";
 }
 
 export const sleep = (ms: number) => setTimeout(ms);

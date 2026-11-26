@@ -1,0 +1,38 @@
+{
+  "name": "@clerkhand/outlook",
+  "version": "0.2.0",
+  "description": "Microsoft Outlook mail for AI agents: browser sign-in, folder listing, unread and thread reading, and bounded search.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ansarac/clerkhand.git",
+    "directory": "packages/outlook"
+  },
+  "homepage": "https://github.com/Ansarac/clerkhand#readme",
+  "bugs": "https://github.com/Ansarac/clerkhand/issues",
+  "type": "module",
+  "bin": {
+    "clerkhand-outlook": "./dist/cli.js"
+  },
+  "pi": {
+    "extensions": [
+      "./dist/pi.js"
+    ],
+    "skills": [
+      "./skills"
+    ]
+  },
+  "files": [
+    "dist",
+    "skills"
+  ],
+  "engines": {
+    "node": ">=26"
+  },
+  "dependencies": {
+    "@clerkhand/core": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "catalog:"
+  }
+}

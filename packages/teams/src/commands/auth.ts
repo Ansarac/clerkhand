@@ -1,6 +1,7 @@
+import { withLock } from "@clerkhand/core";
 import { authStatus, refreshCredential } from "../auth.js";
 import { type Command, parse, usage } from "../context.js";
-import { loadCredential, withLock } from "../storage.js";
+import { loadCredential } from "../storage.js";
 
 const WAIT_MAX = 300;
 const WAIT_DEFAULT = 30;

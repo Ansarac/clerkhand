@@ -8,6 +8,8 @@
 # Managed authentication data and network captures must never enter git.
 teams-auth/
 teams-credentials.json
+outlook-auth/
+outlook-credentials.json
 *.har
 
 # Locally installed tools (superseded by workspace dependencies)
@@ -23,8 +25,9 @@ coverage/
 .claude/settings.local.json
 .claude/worktrees/
 
-# Installed by `clerkhand-teams setup claude`; the source is packages/teams/skills/
+# Installed by `clerkhand-* setup claude`; the sources live in packages/*/skills/
 .claude/skills/clerkhand-teams/
+.claude/skills/clerkhand-outlook/
 
 # Release tarballs built by scripts/release.mjs
 release/

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import { homedir } from "node:os";
 import process from "node:process";
-import { createDriver, findEdge } from "@clerkhand/core";
-import { profileBusy, sleep } from "./auth.js";
+import { createDriver, findEdge, profileBusy } from "@clerkhand/core";
+import { sleep } from "./auth.js";
 import { main } from "./main.js";
 import { authPaths } from "./storage.js";
 

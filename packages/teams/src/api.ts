@@ -1,6 +1,6 @@
-import { ClerkhandError } from "@clerkhand/core";
+import { ClerkhandError, record } from "@clerkhand/core";
 import { type Formatted, mentionProperty } from "./format.js";
-import { isMessageApi, record } from "./storage.js";
+import { isMessageApi } from "./storage.js";
 
 const REGIONS = ["amer", "emea", "apac"] as const;
 const TIMEOUT_MS = 30_000;
