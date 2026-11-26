@@ -25,6 +25,7 @@ The previous Teams UI implementation, including M1–M3 source, tests and rules,
 - [Overview](docs/overview.md)
 - [Security model](docs/security.md)
 - [Claude Code setup](docs/claude-code-setup.md)
+- [pi setup](docs/pi-setup.md)
 - [Teams commands](docs/teams.md)
 - [Development](docs/development.md) · [Releasing](docs/releasing.md) · [Repository setup](docs/repository-setup.md)
 

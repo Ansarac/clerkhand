@@ -119,7 +119,7 @@ skill 教 agent 使用工具，凭证获取和文件更新由代码完成。职�
 
 ## 操作边界与规则迁移
 
-当前 [CLAUDE.md](../CLAUDE.md) 和 [Overview](overview.md) 明确禁止 token 提取和内部 API 调用。这是旧 UI 方案的架构约束，与拟议主线冲突。
+当前 [AGENTS.md](../AGENTS.md) 和 [Overview](overview.md) 明确禁止 token 提取和内部 API 调用。这是旧 UI 方案的架构约束，与拟议主线冲突。
 
 本次仅记录提案，不改这些规则。将来实施迁移时，需要同步更新主线的规则和设计文档，明确由认证工具获取本人的正常登录凭证、由 agent-messenger 完成数据操作，并继续保留不绕过 IT 控制、不提交凭证、不擅自发送等约束。归档分支保留原有规则。
 
