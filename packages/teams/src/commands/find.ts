@@ -1,7 +1,7 @@
+import { record } from "@clerkhand/core";
 import { listConversations, listMessages } from "../api.js";
 import { type Command, parse, usage } from "../context.js";
 import { compactChats, senderName, withReadSession } from "../read.js";
-import { record } from "../storage.js";
 
 const ALL = 500;
 const MAX_MATCHES = 20;

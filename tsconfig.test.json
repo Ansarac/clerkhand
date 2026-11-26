@@ -14,6 +14,9 @@
     },
     {
       "path": "packages/teams"
+    },
+    {
+      "path": "packages/outlook"
     }
   ]
 }

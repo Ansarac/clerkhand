@@ -3,6 +3,7 @@
   "references": [
     { "path": "packages/core" },
     { "path": "packages/teams" },
+    { "path": "packages/outlook" },
     { "path": "tsconfig.test.json" }
   ]
 }

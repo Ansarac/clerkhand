@@ -1,8 +1,7 @@
-import { ClerkhandError } from "@clerkhand/core";
+import { ClerkhandError, record } from "@clerkhand/core";
 import { listMessages } from "../api.js";
 import { type Command, type Context, parse, usage } from "../context.js";
 import { chatTarget, compactMessages, fromUser, withReadSession } from "../read.js";
-import { record } from "../storage.js";
 
 const USAGE = "Usage: clerkhand-teams wait <chat-id> [--after MESSAGE-ID] [--timeout MINUTES]";
 const SECOND = 1000;

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { ClerkhandError } from "@clerkhand/core";
+import { ClerkhandError, record } from "@clerkhand/core";
 import {
   isSendableChatId,
   listConversations,
@@ -17,7 +17,6 @@ import {
   senderName,
   withReadSession,
 } from "../read.js";
-import { record } from "../storage.js";
 
 const MAX_TEXT = 4000;
 const HASH_LENGTH = 12;

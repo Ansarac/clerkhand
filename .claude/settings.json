@@ -9,7 +9,17 @@
       "Bash(clerkhand-teams whoami *)",
       "Bash(clerkhand-teams draft *)",
       "Bash(clerkhand-teams find *)",
-      "Bash(clerkhand-teams wait *)"
+      "Bash(clerkhand-teams wait *)",
+      "Bash(clerkhand-outlook auth status *)",
+      "Bash(clerkhand-outlook auth refresh *)",
+      "Bash(clerkhand-outlook status *)",
+      "Bash(clerkhand-outlook whoami *)",
+      "Bash(clerkhand-outlook folders *)",
+      "Bash(clerkhand-outlook messages *)",
+      "Bash(clerkhand-outlook read *)",
+      "Bash(clerkhand-outlook thread *)",
+      "Bash(clerkhand-outlook find *)",
+      "Bash(clerkhand-outlook draft *)"
     ],
     "ask": ["Bash(clerkhand-teams send *)"],
     "deny": [
@@ -22,7 +32,9 @@
       "Bash(clerkhand-teams undo-delete *)",
       "Bash(npm exec agent-browser *)",
       "Bash(bunx agent-browser *)",
-      "Bash(node *agent-browser*)"
+      "Bash(node *agent-browser*)",
+      "Bash(clerkhand-outlook delete *)",
+      "Bash(clerkhand-outlook rules *)"
     ]
   }
 }

@@ -2,12 +2,12 @@
 
 Releases are GitHub releases built by GitHub Actions (`.github/workflows/release.yml`), never on a laptop. They are not published to npm.
 
-1. Every change to a package adds a changeset (`pnpm changeset`). `@clerkhand/core` and `@clerkhand/teams` share one version (changesets `fixed` group).
+1. Every change to a package adds a changeset (`pnpm changeset`). `@clerkhand/core`, `@clerkhand/teams` and `@clerkhand/outlook` share one version (changesets `fixed` group).
 2. On each push to `main` with pending changesets, the `version` job opens or updates the **chore: version packages** PR, which bumps the version and writes `CHANGELOG.md`.
 3. Merging that PR runs the `release` job in the `release` environment: `pnpm check`, build, then `scripts/release.mjs pack` and `notes`. It attests the tarballs' build provenance and creates the release `v<version>` with these assets:
    - `clerkhand-core-<version>.tgz`
-   - `clerkhand-teams-<version>.tgz`, whose `@clerkhand/core` dependency is the core tarball URL of the same release, so one install command fetches both
-   - `clerkhand-teams.tgz`, the same file under a stable name for `releases/latest/download/`
+   - `clerkhand-teams-<version>.tgz` and `clerkhand-outlook-<version>.tgz`, whose `@clerkhand/core` dependency is the core tarball URL of the same release, so one install command fetches both
+   - `clerkhand-teams.tgz` and `clerkhand-outlook.tgz`, the same files under stable names for `releases/latest/download/`
 
 Install or upgrade:
 

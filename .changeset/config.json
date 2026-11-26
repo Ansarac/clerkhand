@@ -6,7 +6,7 @@
   "commit": false,
   "format": false,
   "updateInternalDependencies": "patch",
-  "fixed": [["@clerkhand/core", "@clerkhand/teams"]],
+  "fixed": [["@clerkhand/core", "@clerkhand/teams", "@clerkhand/outlook"]],
   "linked": [],
   "ignore": []
 }

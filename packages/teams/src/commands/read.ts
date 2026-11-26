@@ -1,8 +1,7 @@
-import { ClerkhandError } from "@clerkhand/core";
+import { ClerkhandError, record } from "@clerkhand/core";
 import { whoami as apiWhoami, listConversations, listMessages } from "../api.js";
 import { type Command, limit, parse, usage } from "../context.js";
 import { chatTarget, compactChats, compactMessages, readMarker, withReadSession } from "../read.js";
-import { record } from "../storage.js";
 
 const MAX_NAME_LENGTH = 512;
 

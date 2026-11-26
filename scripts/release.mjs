@@ -2,7 +2,7 @@
 //   check  - reports whether the release tag `v<version>` exists yet
 //   pack   - writes the release tarballs to `release/`
 //   notes  - writes the release notes to `release/notes.md`
-// All packages share one version (changesets "fixed" group). The teams tarball depends on the
+// All packages share one version (changesets "fixed" group). Each tool tarball depends on the
 // core tarball of the same release by URL, so one `npm install -g <url>` installs both.
 import { execFileSync } from "node:child_process";
 import { appendFileSync, copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -11,11 +11,12 @@ import process from "node:process";
 
 const REPOSITORY = "Ansarac/clerkhand";
 const OUT = "release";
+const TOOLS = ["teams", "outlook"];
 const NEXT_SECTION = /^## /mu;
 const [, , mode] = process.argv;
 
 const manifest = (name) => JSON.parse(readFileSync(join("packages", name, "package.json"), "utf8"));
-const { version } = manifest("teams");
+const { version } = manifest("core");
 const tag = `v${version}`;
 
 function run(program, args, options = {}) {
@@ -54,8 +55,10 @@ function section(name) {
   }
 }
 
-if (manifest("core").version !== version) {
-  throw new Error("core and teams must share one version (changesets fixed group).");
+for (const tool of TOOLS) {
+  if (manifest(tool).version !== version) {
+    throw new Error(`core and ${tool} must share one version (changesets fixed group).`);
+  }
 }
 
 if (mode === "check") {
@@ -69,34 +72,46 @@ if (mode === "check") {
   const destination = join("..", "..", OUT);
   const coreFile = `clerkhand-core-${version}.tgz`;
   run("pnpm", ["pack", "--pack-destination", destination], { cwd: join("packages", "core") });
-  // Point teams at the core tarball of this same release instead of a registry version.
-  // This edits the CI checkout only.
-  const teams = manifest("teams");
-  // CLERKHAND_CORE_URL lets a local dry run point at a file: URL instead.
-  teams.dependencies["@clerkhand/core"] =
+  const coreUrl =
     process.env.CLERKHAND_CORE_URL ??
     `https://github.com/${REPOSITORY}/releases/download/${tag}/${coreFile}`;
-  writeFileSync(join("packages", "teams", "package.json"), `${JSON.stringify(teams, null, 2)}\n`);
-  run("pnpm", ["pack", "--pack-destination", destination], { cwd: join("packages", "teams") });
-  // A stable name, so `releases/latest/download/clerkhand-teams.tgz` always installs the newest.
-  copyFileSync(join(OUT, `clerkhand-teams-${version}.tgz`), join(OUT, "clerkhand-teams.tgz"));
+  for (const tool of TOOLS) {
+    // Point each tool at the core tarball of this same release instead of a registry version.
+    // This edits the CI checkout only.
+    const pkg = manifest(tool);
+    pkg.dependencies["@clerkhand/core"] = coreUrl;
+    writeFileSync(join("packages", tool, "package.json"), `${JSON.stringify(pkg, null, 2)}\n`);
+    run("pnpm", ["pack", "--pack-destination", destination], { cwd: join("packages", tool) });
+    // Stable names so `releases/latest/download/clerkhand-<tool>.tgz` always installs the newest.
+    copyFileSync(join(OUT, `clerkhand-${tool}-${version}.tgz`), join(OUT, `clerkhand-${tool}.tgz`));
+  }
   console.log(`packed ${tag}`);
 } else if (mode === "notes") {
   mkdirSync(OUT, { recursive: true });
-  const asset = `clerkhand-teams-${version}.tgz`;
+  const teamsAsset = `clerkhand-teams-${version}.tgz`;
+  const outlookAsset = `clerkhand-outlook-${version}.tgz`;
+  const changes = TOOLS.map((tool) => {
+    const text = section(tool);
+    return text ? `### @clerkhand/${tool}\n\n${text}` : "";
+  })
+    .filter(Boolean)
+    .join("\n\n");
   const body = [
     "## Install",
     "",
     "```sh",
-    `npm install -g https://github.com/${REPOSITORY}/releases/download/${tag}/${asset}`,
+    `npm install -g https://github.com/${REPOSITORY}/releases/download/${tag}/${teamsAsset}`,
     "clerkhand-teams setup claude --write",
+    "",
+    `npm install -g https://github.com/${REPOSITORY}/releases/download/${tag}/${outlookAsset}`,
+    "clerkhand-outlook setup claude --write",
     "```",
     "",
-    `Verify a downloaded tarball: \`gh attestation verify ${asset} --repo ${REPOSITORY}\``,
+    `Verify a downloaded tarball: \`gh attestation verify ${teamsAsset} --repo ${REPOSITORY}\``,
     "",
     "## Changes",
     "",
-    section("teams") || "See the commit history.",
+    changes || "See the commit history.",
   ].join("\n");
   writeFileSync(join(OUT, "notes.md"), `${body}\n`);
   console.log(`wrote notes for ${tag}`);

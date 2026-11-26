@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { basename } from "node:path";
 import process from "node:process";
-import { ClerkhandError } from "@clerkhand/core";
+import { ClerkhandError } from "./output.js";
 
 const MAX_BYTES = 8_388_608;
 const TIMEOUT_MS = 60_000;
