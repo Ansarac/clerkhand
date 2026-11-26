@@ -20,25 +20,27 @@ export interface Blocked {
 
 /** clerkhand's dedicated profile and its agent-browser session both carry this name. */
 const CLERKHAND_PROFILE = /teams-auth/iu;
+/** Shell text in tool inputs: commands (bash, bg_run, ...) and text typed into interactive_shell. */
+const SHELL_FIELDS = ["command", "input", "inputPaste"] as const;
 
 export async function guard(call: ToolCall, ctx: GuardContext): Promise<Blocked | undefined> {
-  const input = (call.input ?? {}) as { command?: unknown };
+  const input = (call.input ?? {}) as Record<string, unknown>;
   // pi's own browser tools stay usable, but never against the authenticated profile.
   if (call.toolName.startsWith("agent_browser")) {
     return CLERKHAND_PROFILE.test(JSON.stringify(input))
       ? { block: true, reason: "clerkhand's Teams profile is reachable only through clerkhand." }
       : undefined;
   }
-  // bash, bg_run, interactive_shell and similar tools all take a `command` string.
-  if (typeof input.command !== "string") {
-    return;
+  const texts = SHELL_FIELDS.map((field) => input[field]).filter(
+    (value): value is string => typeof value === "string",
+  );
+  const denied = texts.find((text) => restriction(text) === "deny");
+  if (denied !== undefined) {
+    return { block: true, reason: `Denied by clerkhand permissions: ${denied}` };
   }
-  const kind = restriction(input.command);
-  if (kind === "deny") {
-    return { block: true, reason: `Denied by clerkhand permissions: ${input.command}` };
-  }
+  const asked = texts.find((text) => restriction(text) === "ask");
   const approved =
-    kind !== "ask" || (ctx.hasUI && (await ctx.ui.confirm("Allow this command?", input.command)));
+    asked === undefined || (ctx.hasUI && (await ctx.ui.confirm("Allow this command?", asked)));
   return approved ? undefined : { block: true, reason: "The user did not approve this command." };
 }
 

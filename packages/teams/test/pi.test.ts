@@ -52,6 +52,27 @@ describe("pi guard", () => {
     }
   });
 
+  it("checks text typed or pasted into interactive_shell", async () => {
+    const send = "clerkhand-teams send self --text hi --confirm 0123456789ab";
+    const yes = ui(true);
+    expect(
+      await guard(
+        { toolName: "interactive_shell", input: { sessionId: "s1", input: send, submit: true } },
+        yes.ctx,
+      ),
+    ).toBeUndefined();
+    expect(yes.asked).toEqual([send]);
+    expect(
+      await guard({ toolName: "interactive_shell", input: { inputPaste: send } }, ui(false).ctx),
+    ).toMatchObject({ block: true });
+    expect(
+      await guard(
+        { toolName: "interactive_shell", input: { input: "clerkhand-teams delete 1" } },
+        ui(true).ctx,
+      ),
+    ).toMatchObject({ block: true });
+  });
+
   it("keeps pi's browser tools away from clerkhand's profile only", async () => {
     const { ctx } = ui(true);
     const profile = String.raw`C:\Users\u\AppData\Local\clerkhand\teams-auth\profile`;
