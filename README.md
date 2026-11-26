@@ -14,6 +14,7 @@ Requires Node 26 and Microsoft Edge. Install or upgrade from the latest GitHub r
 ```sh
 npm install -g https://github.com/Ansarac/clerkhand/releases/latest/download/clerkhand-teams.tgz
 clerkhand-teams setup claude --write            # Claude Code skill and permission rules
+pi install "$(npm root -g)/@clerkhand/teams"    # or: pi skill and guard
 clerkhand-teams auth refresh --headed --wait 180
 clerkhand-teams chats --unread
 ```

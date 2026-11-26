@@ -25,16 +25,6 @@
   },
   "overrides": [
     {
-      // pi loads extensions by default export and provides their imports itself.
-      "includes": [".pi/extensions/**"],
-      "linter": {
-        "rules": {
-          "correctness": { "noUndeclaredDependencies": "off" },
-          "style": { "noDefaultExport": "off" }
-        }
-      }
-    },
-    {
       "includes": ["**"],
       "linter": {
         "rules": {

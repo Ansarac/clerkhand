@@ -1,3 +1,3 @@
 {
-  "skills": ["../packages/teams/skills"]
+  "packages": ["../packages/teams"]
 }

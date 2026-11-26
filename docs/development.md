@@ -28,7 +28,7 @@ pnpm setup                                        # once: adds PNPM_HOME to PATH
 pnpm add -g "link:$(pwd)/packages/teams"           # symlink, so rebuilds take effect
 ```
 
-The repo's `.claude/settings.json` (Claude Code) and `.pi/extensions/clerkhand-guard.ts` (pi) allow authentication and reads and deny direct browser/upstream access. The CLI uses the real data directory unless `CLERKHAND_HOME` is set. Live message checks are read-only and confined to self-chat (see `AGENTS.md`).
+The repo's `.claude/settings.json` (Claude Code) and the package's pi guard (`packages/teams/src/pi.ts`, declared in `.pi/settings.json`) allow authentication and reads and deny direct browser/upstream access. The CLI uses the real data directory unless `CLERKHAND_HOME` is set. Live message checks are read-only and confined to self-chat (see `AGENTS.md`).
 
 ## Authentication and upstream integration
 
