@@ -28,3 +28,6 @@ coverage/
 
 # Release tarballs built by scripts/release.mjs
 release/
+
+# Session handoff for the next agent session
+HANDOFF.md
