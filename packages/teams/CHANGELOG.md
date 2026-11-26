@@ -1,5 +1,16 @@
 # @clerkhand/teams
 
+## 0.2.0
+
+### Minor Changes
+
+- b69842e: The package is also a pi package: `pi install` it to get the Teams skill and a guard that applies the same deny/ask rules as `setup claude` in every pi session.
+- 9e9991b: `wait <chat-id>` blocks until someone else writes in the chat, with read-only polling that speeds up while the chat is active.
+
+### Patch Changes
+
+- @clerkhand/core@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes
