@@ -14,6 +14,7 @@ Requires Node 26 and Microsoft Edge. Install or upgrade from the latest GitHub r
 ```sh
 npm install -g https://github.com/Ansarac/clerkhand/releases/latest/download/clerkhand-teams.tgz
 clerkhand-teams setup claude --write            # Claude Code skill and permission rules
+pi install "$(npm root -g)/@clerkhand/teams"    # or: pi skill and guard
 clerkhand-teams auth refresh --headed --wait 180
 clerkhand-teams chats --unread
 ```
@@ -25,6 +26,7 @@ The previous Teams UI implementation, including M1–M3 source, tests and rules,
 - [Overview](docs/overview.md)
 - [Security model](docs/security.md)
 - [Claude Code setup](docs/claude-code-setup.md)
+- [pi setup](docs/pi-setup.md)
 - [Teams commands](docs/teams.md)
 - [Development](docs/development.md) · [Releasing](docs/releasing.md) · [Repository setup](docs/repository-setup.md)
 

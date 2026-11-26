@@ -18,7 +18,7 @@ Directories receive a current-user Windows ACL when created, or mode 0700 on Uni
 
 ## Agent permissions
 
-`clerkhand-teams setup claude` installs the maintained skill and rules: reads (including `find` and `wait`) and `draft` are allowed, `send` always asks. It retires exact obsolete clerkhand allow/ask rules, preserves unrelated configuration and adds denies for disabled writes and direct `agent-browser` entrypoints (common package runners and Node paths).
+`clerkhand-teams setup claude` installs the maintained skill and rules: reads (including `find` and `wait`) and `draft` are allowed, `send` always asks. It retires exact obsolete clerkhand allow/ask rules, preserves unrelated configuration and adds denies for disabled writes and direct `agent-browser` entrypoints (common package runners and Node paths). The package's pi extension applies the same deny/ask rules in pi ([pi setup](pi-setup.md)).
 
 The wrapper's fixed command allowlist is enforced in code. Agent permission rules are a cooperative boundary: aliases, arbitrary scripts, alternative interpreters and absolute binary paths can escape prefix rules. A process with unrestricted shell and filesystem access can read credentials and call Teams directly. For a hard boundary, enforce a sandbox or an external execution policy. Permission bypass mode does not validate approval dialogs. In bypass mode, `send` is not prompted; the draft/confirm step and the self-only target are then the remaining safeguards.
 
