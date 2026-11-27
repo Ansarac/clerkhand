@@ -15,20 +15,11 @@ export const ALLOWED_COMMANDS = [
   "find",
   "draft",
 ] as const;
-export const ASK_COMMANDS = [] as const;
-/** Permanently forbidden; staged M3–M4 commands stay out of `deny` so upgrades need no manual edit. */
+/** Modifies mailbox state or writes untrusted attachments to disk; every call needs approval. */
+export const ASK_COMMANDS = ["mark", "flag", "move", "archive", "attachments"] as const;
+/** Permanently forbidden; staged M4 `send` stays out of `deny` so upgrades need no manual edit. */
 export const DISABLED_COMMANDS = ["delete", "rules"] as const;
-export const UNIMPLEMENTED_WRITES = [
-  ...DISABLED_COMMANDS,
-  "send",
-  "reply",
-  "forward",
-  "move",
-  "archive",
-  "mark",
-  "flag",
-  "attachments",
-] as const;
+export const UNIMPLEMENTED_WRITES = [...DISABLED_COMMANDS, "send", "reply", "forward"] as const;
 
 /** Prefix rules are a cooperative agent boundary; arbitrary shell/code access requires a sandbox. */
 export const PERMISSIONS: PermissionRules = {

@@ -1,9 +1,11 @@
 import { ClerkhandError, failure, success } from "@clerkhand/core";
+import { attachments } from "./commands/attachments.js";
 import { auth } from "./commands/auth.js";
 import { draft } from "./commands/draft.js";
 import { find } from "./commands/find.js";
 import { folders, messages, read, thread, whoami } from "./commands/read.js";
 import { setup } from "./commands/setup.js";
+import { archive, flag, mark, move } from "./commands/triage.js";
 import { type Command, type Context, usage } from "./context.js";
 import { UNIMPLEMENTED_WRITES } from "./permissions.js";
 
@@ -19,8 +21,13 @@ const USAGE = `Usage: clerkhand-outlook <command> [options]
   find [query] [--folder F] [--from S] [--unread] [--since YYYY-MM-DD] [--limit N]   Find recent messages
   draft --to <addr|self> [--cc <addr>] --subject S --text T   Save a new draft in Outlook Drafts
   draft --reply <message-id> [--all] --text T                 Save a reply draft in Outlook Drafts
+  mark <message-id> --read|--unread                           Mark a message read or unread
+  flag <message-id> [--complete|--clear]                      Flag, complete or unflag a message
+  move <message-id> --folder <folder>                         Move a message to another mail folder
+  archive <message-id>                                        Move a message to Archive
+  attachments <message-id> --save-dir <dir> [--name <file>]   Save file attachments to a directory
   setup claude [--scope user|project] [--write]
-Drafts are saved to Outlook (never sent). Sending, triage writes, attachments and inbox rules are disabled. Output is JSON.`;
+Drafts stay in Outlook Drafts (never sent). Direct send, deleting and inbox rules are disabled. Output is JSON.`;
 
 const WRITES = new Set<string>(UNIMPLEMENTED_WRITES);
 
@@ -34,6 +41,11 @@ export const COMMANDS: Record<string, Command> = {
   thread,
   find,
   draft,
+  mark,
+  flag,
+  move,
+  archive,
+  attachments,
   setup,
 };
 
@@ -51,7 +63,7 @@ export async function main(
     if (WRITES.has(name)) {
       throw new ClerkhandError(
         "write_disabled",
-        "Sending, mailbox modifications and inbox rules are disabled; use draft to save in Outlook Drafts.",
+        "Direct sending, deleting and inbox rules are disabled; use draft to save in Outlook Drafts.",
       );
     }
     const command = Object.hasOwn(COMMANDS, name) ? COMMANDS[name] : undefined;

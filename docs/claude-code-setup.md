@@ -1,13 +1,13 @@
 # Claude Code setup
 
-Build or install `clerkhand-teams`, then preview and apply its maintained skill and permission rules:
+Build or install `clerkhand-teams` / `clerkhand-outlook`, then preview and apply their maintained skills and permission rules:
 
 ```sh
-clerkhand-teams setup claude --scope project
 clerkhand-teams setup claude --scope project --write
+clerkhand-outlook setup claude --scope project --write
 ```
 
-For this source checkout, use `node packages/teams/dist/cli.js setup claude --scope project --write`. Use `--scope user` to configure your user directory instead; this is the default scope.
+For this source checkout, use `node packages/<tool>/dist/cli.js setup claude --scope project --write`. Use `--scope user` to configure your user directory instead; this is the default scope.
 
 The setup command preserves unrelated settings. It allows reads (including `find` and `wait`) and `draft`, makes `send` ask every time, denies edit/delete/restore, removes exact obsolete clerkhand allow/ask rules, and installs the Teams skill. Re-running it reports no changes. Project settings tracked here follow the same rules; the installed skill is local and git-ignored.
 

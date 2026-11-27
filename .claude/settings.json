@@ -21,7 +21,14 @@
       "Bash(clerkhand-outlook find *)",
       "Bash(clerkhand-outlook draft *)"
     ],
-    "ask": ["Bash(clerkhand-teams send *)"],
+    "ask": [
+      "Bash(clerkhand-teams send *)",
+      "Bash(clerkhand-outlook mark *)",
+      "Bash(clerkhand-outlook flag *)",
+      "Bash(clerkhand-outlook move *)",
+      "Bash(clerkhand-outlook archive *)",
+      "Bash(clerkhand-outlook attachments *)"
+    ],
     "deny": [
       "Bash(agent-browser *)",
       "Bash(npx agent-browser *)",

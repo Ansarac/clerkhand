@@ -11,18 +11,25 @@ function ui(answer: boolean): GuardContext {
 }
 
 describe("outlook pi guard", () => {
-  it("allows read commands and blocks disabled writes and agent-browser", async () => {
-    const ctx = ui(true);
+  it("allows reads, asks on triage/attachments, and blocks forbidden writes", async () => {
+    const yes = ui(true);
+    const no = ui(false);
     expect(
-      await guard({ toolName: "bash", input: { command: "clerkhand-outlook folders" } }, ctx),
+      await guard({ toolName: "bash", input: { command: "clerkhand-outlook folders" } }, no),
     ).toBeUndefined();
     expect(
-      await guard({ toolName: "bash", input: { command: "clerkhand-outlook rules" } }, ctx),
+      await guard({ toolName: "bash", input: { command: "clerkhand-outlook archive m1" } }, yes),
+    ).toBeUndefined();
+    expect(
+      await guard({ toolName: "bash", input: { command: "clerkhand-outlook archive m1" } }, no),
+    ).toMatchObject({ block: true });
+    expect(
+      await guard({ toolName: "bash", input: { command: "clerkhand-outlook rules" } }, yes),
     ).toMatchObject({ block: true });
     expect(
       await guard(
         { toolName: "interactive_shell", input: { input: "clerkhand-outlook delete 1" } },
-        ctx,
+        yes,
       ),
     ).toMatchObject({ block: true });
   });
