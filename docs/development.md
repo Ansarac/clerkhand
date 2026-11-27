@@ -19,22 +19,24 @@ pnpm check                   # lint + typecheck + test, same as CI
 ```sh
 pnpm build
 node packages/teams/dist/cli.js status
+node packages/outlook/dist/cli.js status
 ```
 
-To put `clerkhand-teams` on PATH (pnpm 12 has no `link --global`):
+To put `clerkhand-teams` and `clerkhand-outlook` on PATH (pnpm 12 has no `link --global`; on Git Bash use `cygpath -m "$PWD"` instead of `$(pwd)`):
 
 ```sh
-pnpm setup                                        # once: adds PNPM_HOME to PATH, then open a new terminal
-pnpm add -g "link:$(pwd)/packages/teams"           # symlink, so rebuilds take effect
+pnpm setup                                          # once: adds PNPM_HOME to PATH, then open a new terminal
+pnpm add -g "link:$(pwd)/packages/teams"            # symlink, so rebuilds take effect
+pnpm add -g "link:$(pwd)/packages/outlook"
 ```
 
-The repo's `.claude/settings.json` (Claude Code) and the package's pi guard (`packages/teams/src/pi.ts`, declared in `.pi/settings.json`) allow authentication and reads and deny direct browser/upstream access. The CLI uses the real data directory unless `CLERKHAND_HOME` is set. Live message checks are read-only and confined to self-chat (see `AGENTS.md`).
+The repo's `.claude/settings.json` (Claude Code) and the packages' pi guards (`packages/*/src/pi.ts`, declared in `.pi/settings.json`) allow authentication, reads and drafts, ask on approval-gated actions, and deny disabled writes and direct browser access. Each CLI uses the real data directory unless `CLERKHAND_HOME` is set. Live write checks follow `AGENTS.md` (Teams self-chat or Outlook `Drafts` / own mailbox, only when asked).
 
 ## Authentication and upstream integration
 
-The Teams package owns the dedicated `teams-auth` profile and managed credential file. Data access is the GET-only client in `packages/teams/src/api.ts`; keep it free of write methods until a confirmation design exists, and do not restore the archived UI backend. Tests use synthetic JWT claims and messages, hand-written browser and `fetch` fakes and temporary data directories.
+Each tool package owns a dedicated profile and managed credential file (`teams-auth`, `outlook-auth`), sharing OS-level ACL/mode, lock and guard primitives from `@clerkhand/core`. Built-in HTTP clients enforce fixed endpoint origins and action boundaries; do not restore the archived UI backend. Tests use synthetic JWT claims and payloads, hand-written browser and `fetch` fakes and temporary data directories.
 
-An authenticated response must match the request's user identity, and the new credential must pass a Teams identity request before atomic replacement. Authentication errors, file ownership, permissions, cleanup and output suppression are observable test invariants. On Windows, validate ACL behavior as well as Unix mode checks in CI.
+An authenticated credential must pass online identity verification before atomic replacement (`discover` for Teams, `GetOwaUserConfiguration` for Outlook). Authentication errors, file ownership, permissions, cleanup and output suppression are observable test invariants. On Windows, validate ACL behavior as well as Unix mode checks in CI.
 
 ## Conventions
 
