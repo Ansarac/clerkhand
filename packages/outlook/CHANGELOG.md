@@ -1,5 +1,15 @@
 # @clerkhand/outlook
 
+## 0.4.0
+
+### Minor Changes
+
+- 2ea1d36: Add `attachments --open`, which opens one saved `.ics`/`.vcs` attachment with the default app so the user can add it to the calendar; other files are refused before download.
+
+### Patch Changes
+
+- @clerkhand/core@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes

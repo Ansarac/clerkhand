@@ -1,6 +1,6 @@
 {
   "name": "@clerkhand/outlook",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Microsoft Outlook mail for AI agents: browser sign-in, folder listing, unread and thread reading, and bounded search.",
   "license": "MIT",
   "repository": {
