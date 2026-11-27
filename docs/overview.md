@@ -2,12 +2,12 @@
 
 ```mermaid
 flowchart LR
-  A[AI agent] --> S[clerkhand Teams skill]
-  S --> T[clerkhand-teams]
-  T --> B[agent-browser: dedicated Teams sign-in profile]
+  A[AI agent] --> S[clerkhand skills & guards]
+  S --> T[clerkhand-teams / clerkhand-outlook]
+  T --> B[agent-browser: dedicated sign-in profiles]
   B --> T
-  T --> C[Private managed credential]
-  T --> W[Teams chat service: GET only]
+  T --> C[Private managed credentials]
+  T --> W[Teams chat service / OWA service.svc]
 ```
 
 `@clerkhand/core` provides the browser driver, platform paths, protected credential storage, JSON output and agent setup. `@clerkhand/teams` and `@clerkhand/outlook` capture normal browser authentication in dedicated profiles, verify it online and access data with small built-in clients that have no runtime dependency beyond core:
@@ -35,9 +35,8 @@ The data directory is private: a current-user-only Windows ACL set when the dire
 
 ## Scope and limits
 
-- Work-account authentication, chat list (self, 1:1, group and meeting chats), chat history and `find` by name are implemented. Team channels are not listed.
-- Server search needs a different token than the Skype credential this flow manages; it is not implemented.
-- Sending: `draft` shows the chat's participants and recent messages with a hash of chat and text; `send --confirm <hash>` sends exactly that. Edit, delete and restore are disabled.
-- No bypass of conditional access or admin approval. Changes to internal Teams endpoints may break authentication or reading.
+- **Teams:** work-account authentication, chat list (self, 1:1, group and meeting chats), history, unread filtering, `find`, `wait` and confirmed sending (`draft` then `send --confirm <hash>`). Team channels, server search, edit, delete and restore are unavailable.
+- **Outlook:** work-account mail authentication, folders, messages, threads (`UniqueBody`), bounded `find`, `SaveOnly` drafts in Outlook `Drafts`, attachment downloads (<= 25 MiB) and approval-gated triage (`mark`, `flag`, `move`, `archive`). Direct sending, deleting (including moving to `Deleted Items`), calendar and inbox rules are unavailable.
+- No bypass of conditional access or admin approval. Changes to internal Microsoft web endpoints may break authentication or data operations.
 
 See [archive details](teams-ui-archive.md) for restoring the UI implementation.
