@@ -48,15 +48,22 @@ export interface Session {
   anchorMailbox: string;
 }
 
-export async function sendAction(
+export async function sendActionRaw(
   fetchImpl: Fetch,
   session: Session,
-  request: { action: string; body: Record<string, unknown>; failCode: string; failMessage: string },
-): Promise<Record<string, unknown>> {
+  request: {
+    action: string;
+    body: Record<string, unknown>;
+    failCode: string;
+    failMessage: string;
+    raw?: boolean;
+  },
+): Promise<unknown> {
   if (!isServiceOrigin(session.serviceOrigin)) {
     throw new ClerkhandError("outlook_error", "Refused a request outside Outlook on the web.");
   }
   const url = `${session.serviceOrigin}/owa/service.svc?action=${encodeURIComponent(request.action)}&app=Mail`;
+  const payload = request.raw ? request.body : buildEnvelope(request.action, request.body);
   let response: Response;
   try {
     response = await fetchImpl(url, {
@@ -69,7 +76,7 @@ export async function sendAction(
         Prefer: 'IdType="ImmutableId"',
         ...(session.anchorMailbox ? { ["X-AnchorMailbox"]: session.anchorMailbox } : {}),
       },
-      body: JSON.stringify(buildEnvelope(request.action, request.body)),
+      body: JSON.stringify(payload),
       redirect: "error",
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
@@ -86,11 +93,19 @@ export async function sendAction(
     });
   }
   try {
-    return record(await response.json());
+    return await response.json();
   } catch {
     // biome-ignore lint/style/useErrorCause: parser errors can quote HTML or secret payloads.
     throw new ClerkhandError("outlook_schema", "Outlook returned an invalid response.");
   }
+}
+
+export async function sendAction(
+  fetchImpl: Fetch,
+  session: Session,
+  request: { action: string; body: Record<string, unknown>; failCode: string; failMessage: string },
+): Promise<Record<string, unknown>> {
+  return record(await sendActionRaw(fetchImpl, session, request));
 }
 
 /** `.NET DataContractJsonSerializer` requires `__type` to be the first key of every typed object. */

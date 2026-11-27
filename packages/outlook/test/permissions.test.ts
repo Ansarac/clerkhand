@@ -24,9 +24,14 @@ describe("outlook permissions", () => {
     expect(Object.keys(pkg.dependencies)).toEqual(["@clerkhand/core"]);
   });
 
-  it("allows M1 reads and denies permanently forbidden writes and direct agent-browser calls", () => {
+  it("allows reads/draft, asks on triage/attachments, and denies forbidden writes and agent-browser", () => {
     expect(restriction("clerkhand-outlook messages --unread", PERMISSIONS)).toBeUndefined();
-    expect(restriction("clerkhand-outlook read abc", PERMISSIONS)).toBeUndefined();
+    expect(restriction("clerkhand-outlook draft --to self", PERMISSIONS)).toBeUndefined();
+    expect(restriction("clerkhand-outlook mark m1 --read", PERMISSIONS)).toBe("ask");
+    expect(restriction("clerkhand-outlook archive m1", PERMISSIONS)).toBe("ask");
+    expect(restriction("clerkhand-outlook attachments m1 --save-dir ./out", PERMISSIONS)).toBe(
+      "ask",
+    );
     expect(restriction("clerkhand-outlook delete 1", PERMISSIONS)).toBe("deny");
     expect(restriction("clerkhand-outlook rules", PERMISSIONS)).toBe("deny");
     expect(restriction("npx agent-browser open about:blank", PERMISSIONS)).toBe("deny");

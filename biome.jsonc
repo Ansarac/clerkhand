@@ -92,6 +92,7 @@
       "includes": [
         "packages/outlook/src/api.ts",
         "packages/outlook/src/protocol.ts",
+        "packages/outlook/src/triage-api.ts",
         "packages/outlook/test/**"
       ],
       "linter": {

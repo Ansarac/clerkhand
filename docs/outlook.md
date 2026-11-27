@@ -24,9 +24,13 @@ Run the same install command to upgrade. From a source checkout, use `node packa
 | `find [query] [--folder F] [--from S] [--unread] [--since YYYY-MM-DD] [--limit N]` | Scan up to the newest 500 messages in folder `F` by subject, preview, sender or recipient without creating search folders. |
 | `draft --to <addr\|self> [--cc <addr>] --subject S --text T`                       | Save a new unsent draft in Outlook `Drafts` (`SaveOnly`) and return resolved recipients and hash.                          |
 | `draft --reply <message-id> [--all] --text T`                                      | Save a reply / reply-all draft in Outlook `Drafts` (`SaveOnly`) and return resolved `to`/`cc` recipients and hash.         |
+| `mark <message-id> --read\|--unread`                                               | Mark a message read or unread (`SuppressReadReceipts: true`); prompts for approval.                                        |
+| `flag <message-id> [--complete\|--clear]`                                          | Flag, complete or unflag a message; prompts for approval.                                                                  |
+| `move <message-id> --folder <folder>` / `archive <message-id>`                     | Move a message to another mail folder or `Archive` (`Deleted Items` is refused); prompts for approval.                     |
+| `attachments <message-id> --save-dir <dir> [--name <file>]`                        | Download file attachments (max 25 MiB each, sanitized names, never overwrites); prompts for approval.                      |
 | `setup claude [--scope user\|project] [--write]`                                   | Preview or apply the maintained skill and permissions.                                                                     |
 
-Output is `{"ok":true,"data":...}` or `{"ok":false,"error":{"code","message","details?"}}`. Message bodies are limited to 4,000 characters with `textTruncated`; item limits set `truncated`; `find` sets `partial: true` when older messages in the folder were not scanned. Drafts support paragraphs, line breaks, `-`/`1.` lists, `**bold**`, `` `code` `` and bare links, and stay in Outlook `Drafts` for the user to send. Outlook access tokens last roughly 60–90 minutes and refresh automatically on demand. Calendar, direct sending, triage writes, attachment downloads and inbox rules are not available.
+Output is `{"ok":true,"data":...}` or `{"ok":false,"error":{"code","message","details?"}}`. Message bodies are limited to 4,000 characters with `textTruncated`; item limits set `truncated`; `find` sets `partial: true` when older messages in the folder were not scanned. Drafts support paragraphs, line breaks, `-`/`1.` lists, `**bold**`, `` `code` `` and bare links, and stay in Outlook `Drafts` for the user to send. Outlook access tokens last roughly 60–90 minutes and refresh automatically on demand. Calendar, direct sending, deleting and inbox rules are not available.
 
 ## Troubleshooting
 
@@ -41,7 +45,9 @@ Output is `{"ok":true,"data":...}` or `{"ok":false,"error":{"code","message","de
 | `mail_not_found`                                     | The message, conversation or folder ID does not exist. Use exact IDs from `folders`, `messages` or `find`. |
 | `folder_ambiguous`                                   | Multiple folders share that display name; use `details.candidates` to pick a full path or exact ID.        |
 | `outlook_error`, `outlook_schema`                    | Report the safe error (status or enum code only); do not loop authentication refreshes.                    |
-| `draft_unconfirmed`                                  | The draft request did not complete; check Outlook `Drafts` before creating another.                        |
-| `write_disabled`                                     | Direct sending, mailbox changes and inbox rules are unavailable; use `draft` to save in Outlook `Drafts`.  |
+| `draft_unconfirmed`, `triage_unconfirmed`            | The write request did not complete; inspect `Drafts` or the message before retrying.                       |
+| `attachment_not_found`, `attachment_too_large`       | Check `details.available` or open attachments over 25 MiB directly in Outlook.                             |
+| `unsafe_path`, `attachment_write_failed`             | `--save-dir` must be a non-symlink writable directory.                                                     |
+| `write_disabled`                                     | Direct sending, deleting and inbox rules are unavailable; use `draft` to save in Outlook `Drafts`.         |
 
 See [security](security.md).

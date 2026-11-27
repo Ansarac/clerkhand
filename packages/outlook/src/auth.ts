@@ -29,6 +29,8 @@ const CAPABILITIES = {
   thread: true,
   find: true,
   draft: true,
+  triage: true,
+  attachments: true,
   send: false,
 };
 
