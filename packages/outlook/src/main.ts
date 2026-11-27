@@ -25,7 +25,7 @@ const USAGE = `Usage: clerkhand-outlook <command> [options]
   flag <message-id> [--complete|--clear]                      Flag, complete or unflag a message
   move <message-id> --folder <folder>                         Move a message to another mail folder
   archive <message-id>                                        Move a message to Archive
-  attachments <message-id> --save-dir <dir> [--name <file>]   Save file attachments to a directory
+  attachments <message-id> --save-dir <dir> [--name <file>] [--open]   Save file attachments; --open hands one .ics/.vcs to the default app
   setup claude [--scope user|project] [--write]
 Drafts stay in Outlook Drafts (never sent). Direct send, deleting and inbox rules are disabled. Output is JSON.`;
 

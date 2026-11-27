@@ -7,6 +7,7 @@ export interface Context extends AuthDependencies {
   paths: AuthPaths;
   home: string;
   cwd: string;
+  openFile: (path: string) => Promise<void>;
 }
 export type Command = (args: string[], ctx: Context) => Promise<unknown>;
 

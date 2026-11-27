@@ -29,7 +29,7 @@ For `login_required`, have the user run `clerkhand-outlook auth refresh --headed
 | `clerkhand-outlook mark <message-id> --read\|--unread` | Marks a message read or unread (`SuppressReadReceipts: true`); asks for approval. |
 | `clerkhand-outlook flag <message-id> [--complete\|--clear]` | Flags, completes or unflags a message; asks for approval. |
 | `clerkhand-outlook move <message-id> --folder F` / `archive <message-id>` | Moves a message to folder `F` or `Archive` (`Deleted Items` is refused); asks for approval. |
-| `clerkhand-outlook attachments <message-id> --save-dir <dir> [--name <file>]` | Saves file attachments (<= 25 MiB, sanitized names, never overwrites); asks for approval. |
+| `clerkhand-outlook attachments <message-id> --save-dir <dir> [--name <file>] [--open]` | Saves file attachments (<= 25 MiB, sanitized names, never overwrites); asks for approval. `--open` opens one saved `.ics`/`.vcs` in the default app, where the user adds it to the calendar (other files are refused before download). |
 
 Folders accept well-known names (`inbox`, `sent`, `drafts`, `archive`, `deleted`, `junk`, `outbox`), an exact folder `id`, or an unambiguous folder name/path from `folders`. `mail_not_found` means the message or folder ID does not exist. Reading never changes read/unread state. `truncated` signals the item limit; `textTruncated` signals a body longer than 4,000 characters; `partial` in `find` means older messages in the folder were not scanned (add `--since` or inspect another folder). Summaries must account for those limits.
 

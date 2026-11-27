@@ -12,7 +12,9 @@ import {
 } from "../triage-api.js";
 
 const ATTACHMENTS_USAGE =
-  "Usage: clerkhand-outlook attachments <message-id> --save-dir <dir> [--name <filename>]";
+  "Usage: clerkhand-outlook attachments <message-id> --save-dir <dir> [--name <filename>] [--open]";
+// Saved files carry no Mark-of-the-Web, so only calendar files, whose handler shows an import dialog, may be opened.
+const OPENABLE_EXTENSIONS = new Set([".ics", ".vcs"]);
 const MAX_FILENAME = 120;
 const MAX_EXT_LENGTH = 20;
 const MAX_COLLISIONS = 100;
@@ -80,6 +82,31 @@ function writeUniqueFile(dir: string, fileName: string, data: Buffer): string {
   );
 }
 
+function ensureOpenable(selected: AttachmentMeta[]): void {
+  if (selected.length !== 1) {
+    throw new ClerkhandError(
+      "open_refused",
+      "--open needs exactly one file attachment; select it with --name.",
+      { details: { selected: selected.map((a) => a.name) } },
+    );
+  }
+  const [only] = selected;
+  const ext = extname(sanitizeFileName(only?.name ?? "")).toLowerCase();
+  if (!OPENABLE_EXTENSIONS.has(ext)) {
+    throw new ClerkhandError("open_refused", "--open only opens calendar files (.ics, .vcs).");
+  }
+}
+
+function ensureWithinLimit(selected: AttachmentMeta[]): void {
+  const tooLarge = selected.find((a) => a.size > MAX_ATTACHMENT_BYTES);
+  if (tooLarge) {
+    throw new ClerkhandError(
+      "attachment_too_large",
+      `Attachment "${tooLarge.name}" exceeds the ${MAX_ATTACHMENT_BYTES}-byte limit.`,
+    );
+  }
+}
+
 function partitionAttachments(all: AttachmentMeta[], nameFilter: string | undefined) {
   if (nameFilter !== undefined) {
     const wanted = nameFilter.trim().toLowerCase();
@@ -114,7 +141,11 @@ function partitionAttachments(all: AttachmentMeta[], nameFilter: string | undefi
 export const attachments: Command = (args, ctx) => {
   const { values, positionals } = parse(args, {
     allowPositionals: true,
-    options: { ["save-dir"]: { type: "string" }, name: { type: "string" } },
+    options: {
+      ["save-dir"]: { type: "string" },
+      name: { type: "string" },
+      open: { type: "boolean" },
+    },
   });
   const [target] = positionals;
   const saveDirArg = values["save-dir"]?.trim();
@@ -126,18 +157,11 @@ export const attachments: Command = (args, ctx) => {
 
   return withReadSession(ctx, async (session) => {
     const all = await listMessageAttachments(ctx.fetch, session, messageId);
-    if (all.length === 0) {
-      return { messageId, saved: [], skipped: [] };
-    }
     const { selected, skipped } = partitionAttachments(all, values.name);
-    for (const att of selected) {
-      if (att.size > MAX_ATTACHMENT_BYTES) {
-        throw new ClerkhandError(
-          "attachment_too_large",
-          `Attachment "${att.name}" exceeds the ${MAX_ATTACHMENT_BYTES}-byte limit.`,
-        );
-      }
+    if (values.open) {
+      ensureOpenable(selected);
     }
+    ensureWithinLimit(selected);
     if (selected.length === 0) {
       return { messageId, saved: [], skipped };
     }
@@ -152,6 +176,11 @@ export const attachments: Command = (args, ctx) => {
       );
       const path = writeUniqueFile(saveDir, sanitizeFileName(att.name), bytes);
       saved.push({ name: att.name, path, size: bytes.byteLength, contentType: att.contentType });
+    }
+    const [opened] = saved;
+    if (values.open && opened) {
+      await ctx.openFile(opened.path);
+      return { messageId, saved, skipped, opened: opened.path };
     }
     return { messageId, saved, skipped };
   });

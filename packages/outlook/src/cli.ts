@@ -4,6 +4,7 @@ import process from "node:process";
 import { createDriver, findEdge, profileBusy } from "@clerkhand/core";
 import { sleep } from "./auth.js";
 import { main } from "./main.js";
+import { openFile } from "./open.js";
 import { authPaths } from "./storage.js";
 
 const paths = authPaths();
@@ -18,6 +19,7 @@ process.exitCode = await main(
     sleep,
     profileBusy,
     fetch,
+    openFile,
     driver: (headed) =>
       createDriver({
         ...paths,

@@ -28,6 +28,52 @@ async function run(argv: string[], ctx = context({ credential: true }).ctx) {
   return { exitCode, body: JSON.parse(text) as CliReply };
 }
 
+function fileAttachment(id: string, name: string, contentType: string) {
+  return {
+    ["__type"]: "FileAttachment:#Exchange",
+    AttachmentId: { Id: id },
+    Name: name,
+    ContentType: contentType,
+    Size: 16,
+    IsInline: false,
+  };
+}
+
+function withAttachments(messageId: string, items: Record<string, unknown>[]) {
+  return outlookService({
+    GetItem: () => ({
+      Body: {
+        ResponseMessages: {
+          Items: [
+            {
+              ResponseClass: "Success",
+              Items: [{ ItemId: { Id: messageId }, Attachments: items }],
+            },
+          ],
+        },
+      },
+    }),
+  });
+}
+
+function withDownloads(
+  owa: ReturnType<typeof outlookService>,
+  contents: string,
+  onDownload = () => undefined,
+): Fetch {
+  return (input, init) => {
+    const url = new URL(String(input));
+    if (url.searchParams.get("action") === "GetAttachmentDownloadToken") {
+      return Promise.resolve(Response.json("synthetic-download-jwt"));
+    }
+    if (url.origin === "https://attachments.office.net") {
+      onDownload();
+      return Promise.resolve(new Response(contents, { status: 200 }));
+    }
+    return owa.fetch(input, init);
+  };
+}
+
 describe("sanitizeFileName", () => {
   it("strips path traversal, leading dots, Windows device names and unsafe characters", () => {
     expect(sanitizeFileName("../../.ssh/authorized_keys")).toBe("authorized_keys");
@@ -163,6 +209,47 @@ describe("attachments command", () => {
     const { exitCode, body } = await run(["attachments", "msg-big", "--save-dir", saveDir], ctx);
     expect(exitCode).toBe(1);
     expect(body.error.code).toBe("attachment_too_large");
+  });
+
+  it("opens a single saved calendar file with the default handler", async () => {
+    const { ctx, opened } = context({ credential: true });
+    const saveDir = join(ctx.paths.root, "calendar");
+    const owa = withAttachments("msg-cal", [
+      fileAttachment("att-ics", "Schedule 2027.ics", "text/calendar"),
+      fileAttachment("att-pdf", "Schedule 2027.pdf", "application/pdf"),
+    ]);
+    ctx.fetch = withDownloads(owa, "BEGIN:VCALENDAR");
+
+    const { exitCode, body } = await run(
+      ["attachments", "msg-cal", "--save-dir", saveDir, "--name", "schedule 2027.ics", "--open"],
+      ctx,
+    );
+    expect(exitCode).toBe(0);
+    expect(body.data["opened"]).toBe(join(saveDir, "Schedule 2027.ics"));
+    expect(opened).toEqual([join(saveDir, "Schedule 2027.ics")]);
+  });
+
+  it("refuses --open for non-calendar or multiple attachments before downloading", async () => {
+    const { ctx, opened } = context({ credential: true });
+    const saveDir = join(ctx.paths.root, "refused");
+    const owa = withAttachments("msg-mixed", [
+      fileAttachment("att-ics", "invite.ics", "text/calendar"),
+      fileAttachment("att-exe", "invite.ics.exe", "application/octet-stream"),
+    ]);
+    let downloads = 0;
+    ctx.fetch = withDownloads(owa, "x", () => {
+      downloads += 1;
+    });
+
+    const single = await run(
+      ["attachments", "msg-mixed", "--save-dir", saveDir, "--name", "invite.ics.exe", "--open"],
+      ctx,
+    );
+    expect(single.body.error.code).toBe("open_refused");
+    const both = await run(["attachments", "msg-mixed", "--save-dir", saveDir, "--open"], ctx);
+    expect(both.body.error.code).toBe("open_refused");
+    expect(downloads).toBe(0);
+    expect(opened).toEqual([]);
   });
 
   it("refuses symbolic-link destination directories", {
