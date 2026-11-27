@@ -1,5 +1,11 @@
 # @clerkhand/teams
 
+## 0.4.0
+
+### Patch Changes
+
+- @clerkhand/core@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes
