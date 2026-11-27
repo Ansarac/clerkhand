@@ -15,7 +15,7 @@ export const ALLOWED_COMMANDS = [
   "find",
   "draft",
 ] as const;
-/** Modifies mailbox state or writes untrusted attachments to disk; every call needs approval. */
+/** Modifies mailbox state or writes untrusted attachments to disk (or opens a calendar file); every call needs approval. */
 export const ASK_COMMANDS = ["mark", "flag", "move", "archive", "attachments"] as const;
 /** Permanently forbidden; staged M4 `send` stays out of `deny` so upgrades need no manual edit. */
 export const DISABLED_COMMANDS = ["delete", "rules"] as const;

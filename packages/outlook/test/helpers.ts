@@ -233,6 +233,7 @@ export function context(
     });
   }
   const driverCalls: string[][] = [];
+  const opened: string[] = [];
   const captured = options.detail ?? detail();
   let now = NOW;
   const driver: Driver = {
@@ -264,6 +265,10 @@ export function context(
     profileBusy: () => Promise.resolve(false),
     fetch: service.fetch,
     driver: () => driver,
+    openFile: (path) => {
+      opened.push(path);
+      return Promise.resolve();
+    },
   };
-  return { ctx, driver, calls: driverCalls, service };
+  return { ctx, driver, calls: driverCalls, service, opened };
 }
