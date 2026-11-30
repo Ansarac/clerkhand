@@ -32,6 +32,25 @@ describe("toMailHtml", () => {
       '<p>Hi &lt;script&gt;alert(1)&lt;/script&gt; <b>team</b>,<br>Check <code>pnpm check</code> at <a href="https://example.test/doc">https://example.test/doc</a>.</p><ul><li>item one</li><li>item two</li></ul>',
     );
   });
+
+  it("renders a pipe table with a styled header, bordered cells and escaped inline cells", () => {
+    const th =
+      'style="border:1px solid #999;padding:4px 8px;background:#f2f2f2;font-weight:bold;text-align:left"';
+    const td = 'style="border:1px solid #999;padding:4px 8px"';
+    const html = toMailHtml(
+      "Status:\n\n| Item | Owner |\n|:---|---:|\n| **API** <b> | `ana` |\n| Docs |\n\nThanks",
+    );
+    expect(html).toBe(
+      `<p>Status:</p><table style="border-collapse:collapse"><thead><tr><th ${th}>Item</th><th ${th}>Owner</th></tr></thead>` +
+        `<tbody><tr><td ${td}><b>API</b> &lt;b&gt;</td><td ${td}><code>ana</code></td></tr>` +
+        `<tr><td ${td}>Docs</td><td ${td}></td></tr></tbody></table><p>Thanks</p>`,
+    );
+  });
+
+  it("keeps pipe text without a matching delimiter row as a paragraph", () => {
+    expect(toMailHtml("| a | b |\n| c | d |")).toBe("<p>| a | b |<br>| c | d |</p>");
+    expect(toMailHtml("| a | b |\n|---|")).toBe("<p>| a | b |<br>|---|</p>");
+  });
 });
 
 describe("draft command", () => {
