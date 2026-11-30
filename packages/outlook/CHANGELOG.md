@@ -1,5 +1,15 @@
 # @clerkhand/outlook
 
+## 0.5.0
+
+### Minor Changes
+
+- ca879b7: Render Markdown pipe tables in `draft` text as HTML tables with a bold grey header and bordered cells, styled inline for Outlook.
+
+### Patch Changes
+
+- @clerkhand/core@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes
