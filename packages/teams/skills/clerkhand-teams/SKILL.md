@@ -1,6 +1,7 @@
 ---
 name: clerkhand-teams
 description: Authenticate and read the user's Microsoft Teams chats through clerkhand-teams. Use for listing or finding chats, reading a chat, summarizing recent messages, or sending a message the user asked for. Channels, editing, deleting and server search are unavailable.
+disable-model-invocation: true
 ---
 
 # clerkhand-teams
