@@ -1,6 +1,7 @@
 ---
 name: clerkhand-outlook
 description: Authenticate, read, triage, download attachments and save drafts in Microsoft Outlook mail through clerkhand-outlook. Use for listing folders, reading unread or recent emails, inspecting threads, finding messages, saving drafts to Outlook Drafts, marking read/flagged, archiving/moving mail, or saving file attachments. Direct sending, deleting, calendar and inbox rules are unavailable.
+disable-model-invocation: true
 ---
 
 # clerkhand-outlook
