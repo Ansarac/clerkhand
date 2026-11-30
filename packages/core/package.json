@@ -1,6 +1,6 @@
 {
   "name": "@clerkhand/core",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Shared browser driver, local paths, JSON output and agent setup for clerkhand tools.",
   "license": "MIT",
   "repository": {
