@@ -39,7 +39,8 @@
       "Bash(clerkhand-teams undo-delete *)",
       "Bash(npm exec agent-browser *)",
       "Bash(bunx agent-browser *)",
-      "Bash(node *agent-browser*)",
+      "Bash(node *agent-browser/*)",
+      "Bash(node *agent-browser.js*)",
       "Bash(clerkhand-outlook delete *)",
       "Bash(clerkhand-outlook rules *)"
     ]

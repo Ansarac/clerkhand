@@ -5,10 +5,14 @@ export const AGENT_BROWSER_DENIES: readonly string[] = [
   ...["", "npx ", "pnpm exec ", "pnpm dlx ", "npm exec ", "bunx "].map(
     (runner) => `Bash(${runner}agent-browser *)`,
   ),
-  "Bash(node *agent-browser*)",
+  // The package directory or its bin script, not any path that merely contains the name.
+  "Bash(node *agent-browser/*)",
+  "Bash(node *agent-browser.js*)",
 ];
 
-const SEPARATORS = /&&|\|\||[;|&\n]/u;
+/** Quoted strings, escapes, control operators, and runs of anything else. */
+const TOKENS = /'[^']*'?|"(?:\\.|[^"\\])*"?|\\.?|[;|&\n]|[^'"\\;|&\n]+/gsu;
+const SEPARATOR = /^[;|&\n]$/u;
 const BASH_RULE = /^Bash\((?<body>.*)\)$/u;
 const REGEX_SPECIALS = /[.+?^${}()|[\]\\]/gu;
 
@@ -17,10 +21,7 @@ const REGEX_SPECIALS = /[.+?^${}()|[\]\\]/gu;
  * for agents without their own permission rules (pi extensions).
  */
 export function restriction(command: string, rules: PermissionRules): "deny" | "ask" | undefined {
-  const segments = command
-    .split(SEPARATORS)
-    .map((segment) => segment.trim())
-    .filter(Boolean);
+  const segments = split(command);
   for (const kind of ["deny", "ask"] as const) {
     const patterns = rules[kind].map(toRegExp);
     if (segments.some((segment) => patterns.some((pattern) => pattern.test(segment)))) {
@@ -28,6 +29,19 @@ export function restriction(command: string, rules: PermissionRules): "deny" | "
     }
   }
   return undefined;
+}
+
+/** Splits at control operators outside quotes, so quoted text such as a regex stays whole. */
+function split(command: string): string[] {
+  const segments = [""];
+  for (const [token] of command.matchAll(TOKENS)) {
+    if (SEPARATOR.test(token)) {
+      segments.push("");
+    } else {
+      segments[segments.length - 1] += token;
+    }
+  }
+  return segments.map((segment) => segment.trim()).filter(Boolean);
 }
 
 /** `Bash(a b *)` matches `a b` alone or followed by arguments; any other `*` matches anything. */

@@ -32,4 +32,25 @@ describe("migration permissions", () => {
     expect(restriction("node tools/node_modules/agent-browser/bin.js", PERMISSIONS)).toBe("deny");
     expect(restriction("echo hi | clerkhand-teams send 19:abc", PERMISSIONS)).toBe("ask");
   });
+  it("denies node running agent-browser by either path style", () => {
+    for (const command of [
+      "node node_modules/agent-browser/bin/agent-browser.js open about:blank",
+      String.raw`node C:\x\node_modules\agent-browser\bin\agent-browser.js open about:blank`,
+      'cd x; node "tools/node_modules/agent-browser/bin/agent-browser.js"',
+    ]) {
+      expect(restriction(command, PERMISSIONS), command).toBe("deny");
+    }
+  });
+  it("does not deny commands that only mention agent-browser", () => {
+    for (const command of [
+      // Another package whose name contains agent-browser.
+      `node -p "require('npm/node_modules/pi-agent-browser-native/package.json').version"`,
+      // A control operator inside quotes does not start a new command.
+      String.raw`grep -rn "DENIES\|node \*agent-browser\|guard" packages`,
+      `git commit -m "docs: never run 'npx agent-browser'; use clerkhand-teams"`,
+      "echo 'a && clerkhand-teams send 19:abc'",
+    ]) {
+      expect(restriction(command, PERMISSIONS), command).toBeUndefined();
+    }
+  });
 });
